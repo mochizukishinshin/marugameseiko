@@ -10,24 +10,26 @@ function card(p){
 const a=el('article',undefined,'article');a.append(el('span','承認待ち','pill'),el('h3',p.title),el('p',p.description||'','muted'));
 if(p.error){a.append(el('p',p.error,'warn'));return a}
 const details=el('details'),sum=el('summary','本文と出典を確認する');details.append(sum,el('h4','導入'),el('p',p.introduction,'prose'));
-for(const [key,title] of sections)details.append(el('h4',title),el('p',p.sections?.[key]||'未入力','prose'));
+const addPic=(filename,alt,caption)=>{const fig=el('figure'),pic=el('img');pic.src='/api/draft-image?branch='+encodeURIComponent(p.branch)+'&file='+encodeURIComponent(filename);pic.alt=alt||'記事の説明画像';pic.loading='lazy';pic.style.cssText='display:block;width:100%;max-width:600px;height:auto;border-radius:12px;border:1px solid #dde6ed';fig.style.cssText='margin:15px 0 26px';fig.append(pic);if(caption){const cap=el('figcaption',caption,'muted');cap.style.cssText='max-width:600px;font-size:14px;line-height:1.7;margin-top:7px';fig.append(cap)}return fig};
+if(p.imageStatus==='ready'&&p.imageFilename){details.append(el('h4','表紙画像'),addPic(p.imageFilename,p.imageAlt,'記事冒頭に掲載する表紙'))}
+for(const [key,title] of sections){
+ details.append(el('h4',title),el('p',p.sections?.[key]||'未入力','prose'));
+ for(const img of p.images||[])if(img.afterSection===key){details.append(addPic((img.src||'').split('/').pop(),img.alt,img.caption||'本文の挿絵'))}
+}
 details.append(el('h4','参考資料'));const list=el('ul');
 for(const s of p.sources||[]){const li=el('li'),link=el('a',s.title);link.href=s.url;link.rel='noopener noreferrer';link.target='_blank';li.append(link,el('span',' 確認日：'+(s.checkedAt||'未確認'),'muted'));list.append(li)}
 details.append(list);a.append(details);
-if(p.imageStatus==='ready'&&p.imageFilename){
-const pic=el('img');pic.src='/api/draft-image?branch='+encodeURIComponent(p.branch)+'&file='+encodeURIComponent(p.imageFilename);
-pic.alt=p.imageAlt||'記事画像';pic.loading='lazy';pic.style.cssText='display:block;width:100%;max-width:540px;height:auto;border-radius:12px;margin:16px 0;border:1px solid #dde6ed';
-a.append(el('h4','記事画像プレビュー'),pic);
-}
-if(p.imageStatus!=='ready')a.append(el('p','画像が未設定のため承認できません。','warn'));
+
+const imageComplete=p.imageStatus==='ready'&&Array.isArray(p.images)&&p.images.length>=1&&p.images.length<=2;
+if(!imageComplete)a.append(el('p','表紙と本文の挿絵が揃うまで承認できません（合計2〜3枚）。','warn'));
 const label=el('label','予約する公開日（日本時間・朝8:00）','field'),date=el('input');date.type='date';date.min=new Date(Date.now()+86400000).toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});label.append(date);a.append(label);
-const btn=el('button','この内容で承認・予約する');btn.disabled=p.imageStatus!=='ready';const msg=el('span');const row=el('div',undefined,'row');row.append(btn,msg);a.append(row);
+const btn=el('button','この内容で承認・予約する');btn.disabled=!imageComplete;const msg=el('span');const row=el('div',undefined,'row');row.append(btn,msg);a.append(row);
 btn.onclick=async()=>{
 if(!date.value){msg.textContent='公開日を選んでください';return}
 if(!confirm(p.title+'\n公開日：'+date.value+' 8:00（日本時間）\n記事本文・出典・画像を確認し、承認しますか？'))return;
 btn.disabled=true;msg.textContent='登録中…';
 try{const r=await fetch('/api/approve',{method:'POST',headers:{'content-type':'application/json','x-csrf-token':csrf},body:JSON.stringify({slug:p.slug,branch:p.branch,sha:p.sha,scheduledAt:date.value+'T08:00:00+09:00'})});const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'承認処理に失敗しました');show('承認し、予約済みに登録しました');await refresh()}
-catch(e){msg.textContent=e.message;btn.disabled=p.imageStatus!=='ready'}
+catch(e){msg.textContent=e.message;btn.disabled=!imageComplete}
 };return a
 }
 function simple(parent,items,key){parent.replaceChildren(...(items.length?items.map(x=>{const box=el('div');box.append(el('strong',x.title),el('p',x[key]||'','muted'));return box}):[el('p','記事はありません。','empty')]))}
