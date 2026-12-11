@@ -94,8 +94,8 @@ createServer(async(req,res)=>{
    if(req.method!=='POST'||req.headers.origin!=='http://127.0.0.1:4187'||req.headers['x-csrf-token']!==csrf)return send(403,{error:'操作元の確認に失敗'});
    let raw='';for await(const c of req){raw+=c;if(raw.length>100000)throw Error('リクエストが大きすぎます')}return send(200,await approve(JSON.parse(raw)));
   }
-  if(!['/','/admin/','/admin/index.html','/admin/local.js'].includes(url.pathname))return send(404,{error:'Not found'});
-  const p=url.pathname==='/admin/local.js'?'admin/local.js':'admin/index.html',body=await readFile(join(root,p));
+  if(!['/','/admin/','/admin/index.html','/admin/local.js','/admin/hosted.js'].includes(url.pathname))return send(404,{error:'Not found'});
+  const p=url.pathname==='/admin/local.js'?'admin/local.js':url.pathname==='/admin/hosted.js'?'admin/hosted.js':'admin/index.html',body=await readFile(join(root,p));
   res.writeHead(200,{'content-type':extname(p)==='.js'?'application/javascript; charset=utf-8':'text/html; charset=utf-8','cache-control':'no-store','content-security-policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"});res.end(body);
  }catch(e){send(500,{error:String(e.message||e).slice(0,350)})}
 }).listen(port,'127.0.0.1',()=>console.log('管理画面: http://127.0.0.1:4187/admin/'));
