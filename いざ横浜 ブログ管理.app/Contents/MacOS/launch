@@ -1,0 +1,8 @@
+#!/bin/bash
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../../../" && pwd -P)"
+if ! /bin/bash "$ROOT/scripts/install-blog-admin-autostart.sh"; then
+ /usr/bin/osascript -e 'display dialog "管理画面の自動起動設定に失敗しました。GitHubへのログイン状態とNode.jsのインストールを確認してください。" with title "いざ横浜 ブログ管理" buttons {"閉じる"} default button "閉じる"' || true
+ exit 1
+fi
