@@ -31,14 +31,14 @@ if [[ -z "$LOGIN" ]]; then
   echo "GitHub認証を確認できませんでした。gh auth login を実行してください。"
   exit 1
 fi
-if ! gh api /repos/marumarukamekame/marugameseiko --jq .full_name >/dev/null 2>&1; then
+if ! gh api /repos/mochizukishinshin/marugameseiko --jq .full_name >/dev/null 2>&1; then
   echo "対象リポジトリの読み取り権限を確認できません。"
   exit 1
 fi
-CAN_PUSH="$(gh api /repos/marumarukamekame/marugameseiko --jq '.permissions.push' 2>/dev/null || echo false)"
+CAN_PUSH="$(gh api /repos/mochizukishinshin/marugameseiko --jq '.permissions.push' 2>/dev/null || echo false)"
 if [[ "$CAN_PUSH" != "true" ]]; then
   echo "現在のGitHubアカウント ($LOGIN) は閲覧のみで、記事の承認・予約に必要な書き込み権限がありません。"
-  echo "リポジトリ所有者 marumarukamekame に、Settings → Collaborators → Add people から $LOGIN を招待してもらい、招待を承諾してください。"
+  echo "リポジトリ所有者 mochizukishinshin に、Settings → Collaborators → Add people から $LOGIN を招待してもらい、招待を承諾してください。"
   echo "その後このスクリプトを再実行してください。"
   exit 1
 fi
