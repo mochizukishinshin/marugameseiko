@@ -8,7 +8,7 @@
   "category": "栄養・食生活",
   "image": "/marugameseiko/assets/images/blog/2026-12-16-fiber-foods.svg",
   "imageAlt": "豆類や野菜、穀類の載った食卓を描いたオリジナルイラスト",
-  "imageStatus": "ready",
+  "imageStatus": "awaiting-file",
   "imageFilename": "2026-12-16-fiber-foods.svg",
   "introduction": "「食物繊維をとりましょう」と聞いても、どんな食品を選べばよいか迷うことはありませんか。特定の食品だけを食べるより、普段の食卓に少しずつ選択肢を増やす方が続けやすい場合があります。",
   "sections": {
@@ -29,7 +29,7 @@
   "relatedActivities": [],
   "relatedPosts": [],
   "scheduledAt": null,
-  "editorialNote": "2026-12-11にChatGPTが生成した承認待ち草稿とオリジナルSVGイラスト。公的資料URLと確認日を付記。管理者の本文・画像・出典・公開日確認までは公開しない。",
+  "editorialNote": "表紙・本文挿絵の高品質画像2〜3枚が未登録。単純図形SVGは採用せず、画像生成機能による品質確認済み画像が揃うまで承認禁止。",
   "evidenceNotes": "記載した公的な一次情報を確認。医療効果の保証や原因の一律断定を避けた。",
   "aiGeneratedAt": "2026-12-11"
 }
