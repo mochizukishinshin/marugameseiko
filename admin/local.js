@@ -14,6 +14,11 @@ for(const [key,title] of sections)details.append(el('h4',title),el('p',p.section
 details.append(el('h4','参考資料'));const list=el('ul');
 for(const s of p.sources||[]){const li=el('li'),link=el('a',s.title);link.href=s.url;link.rel='noopener noreferrer';link.target='_blank';li.append(link,el('span',' 確認日：'+(s.checkedAt||'未確認'),'muted'));list.append(li)}
 details.append(list);a.append(details);
+if(p.imageStatus==='ready'&&p.imageFilename){
+const pic=el('img');pic.src='/api/draft-image?branch='+encodeURIComponent(p.branch)+'&file='+encodeURIComponent(p.imageFilename);
+pic.alt=p.imageAlt||'記事画像';pic.loading='lazy';pic.style.cssText='display:block;width:100%;max-width:540px;height:auto;border-radius:12px;margin:16px 0;border:1px solid #dde6ed';
+a.append(el('h4','記事画像プレビュー'),pic);
+}
 if(p.imageStatus!=='ready')a.append(el('p','画像が未設定のため承認できません。','warn'));
 const label=el('label','予約する公開日（日本時間・朝8:00）','field'),date=el('input');date.type='date';date.min=new Date(Date.now()+86400000).toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});label.append(date);a.append(label);
 const btn=el('button','この内容で承認・予約する');btn.disabled=p.imageStatus!=='ready';const msg=el('span');const row=el('div',undefined,'row');row.append(btn,msg);a.append(row);
