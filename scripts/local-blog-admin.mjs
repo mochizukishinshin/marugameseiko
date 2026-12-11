@@ -160,6 +160,10 @@ async function approveBatch(q){
   }
   // Do not skip a selected invalid article silently. The entire batch is rejected.
   const dates=proposedDays(accepted.length,q.startDate,reserved);
+  if(!Array.isArray(q.expectedDates)||q.expectedDates.length!==dates.length||
+     dates.some((d,i)=>q.expectedDates[i]!==d)){
+    throw Error('予約日が変わりました。画面を更新して、日付を確認し直してください');
+  }
   const treeEntries=[...newAssets].map(([path,sha])=>({path,mode:'100644',type:'blob',sha}));
   for(let i=0;i<accepted.length;i++){
    const {path,post}=accepted[i];
@@ -169,6 +173,7 @@ async function approveBatch(q){
    treeEntries.push({path,mode:'100644',type:'blob',sha:blob.sha});
   }
   // Safety: do not clobber unrelated changes committed during validation.
+  if(gh(base+'/pulls/'+pr.number).head.sha!==pr.head.sha)throw Error('原稿ブランチが更新されました。画面を更新してやり直してください');
   if(gh(base+'/branches/main').commit.sha!==mainSha)throw Error('確認中にGitHubが更新されました。再読み込みしてやり直してください');
   const t=gh(base+'/git/trees','POST',{base_tree:mainFiles.treeSha,tree:treeEntries});
   const c=gh(base+'/git/commits','POST',{message:'Approve '+accepted.length+' reviewed health articles for daily release',tree:t.sha,parents:[mainSha]});
