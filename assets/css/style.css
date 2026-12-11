@@ -55,3 +55,9 @@
 .health-opportunity-figure img{display:block;width:100%;height:auto;border-radius:8px}
 .health-opportunity-figure figcaption{margin-top:14px;color:var(--muted);font-size:13px;line-height:1.85}
 @media(max-width:600px){.health-opportunity{margin-bottom:45px;padding:25px 18px}.health-opportunity h3{font-size:24px}.health-opportunity-copy{font-size:15px}}
+
+/* Inline educational visuals in health blog articles */
+.blog-explainer-figure{margin:2.25rem auto;max-width:850px;clear:both}
+.blog-explainer-figure img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:16px;border:1px solid #e2e7e4;background:#f8faf8;box-shadow:0 7px 26px rgba(26,59,55,.08)}
+.blog-explainer-figure figcaption{font-size:.91rem;line-height:1.75;text-align:center;color:#52645f;margin:.7rem 1rem 0}
+@media(max-width:640px){.blog-explainer-figure{margin:1.5rem -.35rem}.blog-explainer-figure img{border-radius:10px}.blog-explainer-figure figcaption{font-size:.83rem}}
