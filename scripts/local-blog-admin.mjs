@@ -47,13 +47,13 @@ async function approve(q){
  if([...current.approved,...current.published].some(p=>p.slug===q.slug))throw Error('この記事は登録済みです');
  if(current.approved.some(p=>p.scheduledAt===q.scheduledAt))throw Error('予約日時が重複しています');
  const reviewer=gh('/user').login;if(!reviewer)throw Error('承認者を確認できません');
- const imagePath=v.post.image.replace(/^\\/marugameseiko\\//,'');
+ const imagePath=v.post.image.replace(/^\/marugameseiko\//,'');
  const originalImage=gh(base+'/contents/'+imagePath+'?ref='+encodeURIComponent(q.branch));
  if(originalImage.type!=='file'||originalImage.encoding!=='base64'||originalImage.size>3000000)throw Error('画像ファイルが不正です');
  let present;
  try{present=gh(base+'/contents/'+imagePath+'?ref=main')}catch(e){if(!String(e.message).includes('404'))throw e}
  if(present&&present.sha!==originalImage.sha)throw Error('公開先に同名の異なる画像が存在します');
- if(!present)gh(base+'/contents/'+imagePath,'PUT',{branch:'main',message:'Add reviewed image for '+q.slug,content:originalImage.content.replace(/\\s/g,'')});
+ if(!present)gh(base+'/contents/'+imagePath,'PUT',{branch:'main',message:'Add reviewed image for '+q.slug,content:originalImage.content.replace(/\s/g,'')});
  const post={...v.post,status:'approved',reviewedBy:reviewer,reviewedAt:jst(),scheduledAt:q.scheduledAt};
  const r=gh(base+'/contents/'+path,'PUT',{branch:'main',message:'Approve health blog '+q.slug,content:Buffer.from(JSON.stringify(post,null,2)+'\n').toString('base64')});
  return{ok:true,commit:r.commit?.sha};
@@ -67,10 +67,10 @@ createServer(async(req,res)=>{
   if(url.pathname==='/api/queue'){const v=await queue();return send(200,{...v,counts:{drafts:v.drafts.length,approved:v.approved.length,published:v.published.length}})}
   if(url.pathname==='/api/draft-image'){
    const branch=url.searchParams.get('branch')||'',file=url.searchParams.get('file')||'';
-   if(!/^health-blog-draft\\/[a-z0-9-]+$/.test(branch)||!/^[a-z0-9-]+\\.(?:svg|png|jpg|jpeg|webp)$/.test(file))return send(400,{error:'Invalid draft image'});
+   if(!/^health-blog-draft\/[a-z0-9-]+$/.test(branch)||!/^[a-z0-9-]+\.(?:svg|png|jpg|jpeg|webp)$/.test(file))return send(400,{error:'Invalid draft image'});
    const x=gh(base+'/contents/assets/images/blog/'+file+'?ref='+encodeURIComponent(branch));
    if(x.size>3000000||x.encoding!=='base64')return send(400,{error:'Invalid image size'});
-   const data=Buffer.from(x.content.replace(/\\s/g,''),'base64');
+   const data=Buffer.from(x.content.replace(/\s/g,''),'base64');
    const ext=file.slice(file.lastIndexOf('.')+1);
    const mime={svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'}[ext];
    res.writeHead(200,{'content-type':mime,'cache-control':'no-store','x-content-type-options':'nosniff','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; sandbox"});return res.end(data);
