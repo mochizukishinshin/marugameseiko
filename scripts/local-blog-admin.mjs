@@ -38,13 +38,13 @@ function verify(p,branch){
  const placements=new Set();
  const allImages=[p.image];
  for(const item of p.images){
-  if(!item||typeof item.src!=='string'||!/^\\/marugameseiko\\/assets\\/images\\/blog\\/[a-z0-9-]+\\.(?:png|jpe?g|webp|avif|svg)$/.test(item.src)||
+  if(!item||typeof item.src!=='string'||!/^\/marugameseiko\/assets\/images\/blog\/[a-z0-9-]+\.(?:png|jpe?g|webp|avif|svg)$/.test(item.src)||
      typeof item.alt!=='string'||!item.alt.trim()||!['background','dailyPoints','actions','summary'].includes(item.afterSection)||
      placements.has(item.afterSection)||allImages.includes(item.src))throw Error('挿絵の配置・説明・ファイル名が不正です');
   placements.add(item.afterSection);allImages.push(item.src);
  }
  for(const image of allImages){
-   const target=image.replace(/^\\/marugameseiko\\//,'');
+   const target=image.replace(/^\/marugameseiko\//,'');
    try{const x=gh(base+'/contents/'+target+'?ref='+encodeURIComponent(branch));if(x.type!=='file'||x.size>3000000)throw Error('画像の形式または容量が不正です')}
    catch(e){if(!String(e.message||e).includes('404'))throw e;const x=gh(base+'/contents/'+target+'?ref=main');if(x.type!=='file')throw Error('画像が存在しません')}
  }
@@ -61,13 +61,13 @@ async function approve(q){
  if(current.approved.some(p=>p.scheduledAt===q.scheduledAt))throw Error('予約日時が重複しています');
  const reviewer=gh('/user').login;if(!reviewer)throw Error('承認者を確認できません');
  for(const src of [v.post.image,...v.post.images.map(i=>i.src)]){
-  const imagePath=src.replace(/^\\/marugameseiko\\//,'');
+  const imagePath=src.replace(/^\/marugameseiko\//,'');
   const original=gh(base+'/contents/'+imagePath+'?ref='+encodeURIComponent(q.branch));
   if(original.type!=='file'||original.encoding!=='base64'||original.size>3000000)throw Error('画像ファイルが不正です: '+imagePath);
   let present;
   try{present=gh(base+'/contents/'+imagePath+'?ref=main')}catch(e){if(!String(e.message).includes('404'))throw e}
   if(present&&present.sha!==original.sha)throw Error('公開先に同名の異なる画像があります: '+imagePath);
-  if(!present)gh(base+'/contents/'+imagePath,'PUT',{branch:'main',message:'Add reviewed article illustration for '+q.slug,content:original.content.replace(/\\s/g,'')});
+  if(!present)gh(base+'/contents/'+imagePath,'PUT',{branch:'main',message:'Add reviewed article illustration for '+q.slug,content:original.content.replace(/\s/g,'')});
  }
  const post={...v.post,status:'approved',reviewedBy:reviewer,reviewedAt:jst(),scheduledAt:q.scheduledAt};
  const r=gh(base+'/contents/'+path,'PUT',{branch:'main',message:'Approve health blog '+q.slug,content:Buffer.from(JSON.stringify(post,null,2)+'\n').toString('base64')});
