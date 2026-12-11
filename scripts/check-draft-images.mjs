@@ -18,7 +18,7 @@ async function requireRealAsset(url,context){
 }
 for(const filename of files){
  const post=JSON.parse(await readFile(path.join(dir,filename),'utf8'));
- if(!['draft','approved','published'].includes(post.status)||post.imageStatus!=='ready')continue;
+ if(post.status!=='draft'||post.imageStatus!=='ready')continue;
  if(!post.imageAlt||!post.imageFilename||!validateUrl(post.image)||
     path.posix.basename(post.image)!==post.imageFilename)throw Error(filename+': invalid cover');
  await requireRealAsset(post.image,filename+' cover');
