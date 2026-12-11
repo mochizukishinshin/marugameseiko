@@ -8,7 +8,7 @@
   "category": "栄養・食生活",
   "image": "/marugameseiko/assets/images/blog/2026-12-test-reduce-salt.svg",
   "imageAlt": "野菜を使った料理とレモン、香味野菜で味わいを工夫する減塩の食卓を描いたイラスト",
-  "imageStatus": "ready",
+  "imageStatus": "awaiting-file",
   "imageFilename": "2026-12-test-reduce-salt.svg",
   "introduction": "健康診断で血圧について指摘されたとき、「塩を減らさなければ」と考える人は少なくありません。しかし、いきなりすべての料理を薄味にするのは続けにくいものです。まずは、どんな食品や食べ方から食塩をとっているのかに目を向けることから始めませんか。",
   "sections": {
@@ -34,7 +34,7 @@
   "relatedActivities": [],
   "relatedPosts": [],
   "scheduledAt": null,
-  "editorialNote": "動作確認用の未承認草稿。画像未作成、予約日時未設定。内容・出典・画像・予定日時を管理者が確認するまで承認しない。",
+  "editorialNote": "標準テンプレートでは表紙1＋本文挿絵1〜2枚が必要。現時点では画像未完成のため承認不可。内容・出典・画像を確認してから承認してください。",
   "evidenceNotes": "食塩の過剰摂取と高血圧との関係、食品選択と酢・香辛料の活用は厚生労働省e-ヘルスネットに基づく。個々人の減塩効果を保証するものではなく、腎機能低下時のカリウム制限には注意。",
   "aiGeneratedAt": "2026-12-11"
 }
