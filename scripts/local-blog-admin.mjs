@@ -6,7 +6,7 @@ import{dirname,join,resolve,extname}from'node:path';
 import{fileURLToPath}from'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),repo='mochizukishinshin/marugameseiko',port=4187,csrf=randomBytes(32).toString('hex');
 function gh(endpoint,method='GET',data){
- try{const args=['api','--method',method,endpoint,'-H','Accept: application/vnd.github+json'];if(data!==undefined)args.push('--input','-');return JSON.parse(execFileSync('gh',args,{encoding:'utf8',input:data===undefined?undefined:JSON.stringify(data),timeout:20000,maxBuffer:2000000,stdio:['pipe','pipe','pipe']}))}
+ try{const args=['api','--method',method,endpoint,'-H','Accept: application/vnd.github+json'];if(data!==undefined)args.push('--input','-');return JSON.parse(execFileSync('gh',args,{encoding:'utf8',input:data===undefined?undefined:JSON.stringify(data),timeout:60000,maxBuffer:12000000,stdio:['pipe','pipe','pipe']}))}
  catch(e){throw Error('GitHub認証または通信に失敗しました。gh auth loginを確認してください。 '+String(e.stderr||e.message).slice(0,120))}
 }
 function readPost(path,ref){const x=gh('/repos/'+repo+'/contents/'+path+'?ref='+encodeURIComponent(ref));return{post:JSON.parse(Buffer.from(x.content.replace(/\s/g,''),'base64').toString('utf8')),sha:x.sha}}
