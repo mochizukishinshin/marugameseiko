@@ -31,9 +31,9 @@ jobs:
           ADMIN_PID=$!
           trap 'kill "$ADMIN_PID" 2>/dev/null || true' EXIT
           for i in $(seq 1 15); do
-            if curl -fsS http://127.0.0.1:4187/api/session > /dev/null; then
+            if curl -fsS http://127.0.0.1:4187/admin/ > /dev/null; then
               break
             fi
             sleep 2
           done
-          node scripts/test-blog-admin-smoke.mjs
+          node scripts/test-blog-admin-smoke.mjs || { cat /tmp/blog-review-server.log; exit 1; }
