@@ -4,7 +4,7 @@ import{execFileSync}from'node:child_process';
 import{randomBytes}from'node:crypto';
 import{dirname,join,resolve,extname}from'node:path';
 import{fileURLToPath}from'node:url';
-const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),repo='marumarukamekame/marugameseiko',port=4187,csrf=randomBytes(32).toString('hex');
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),repo='mochizukishinshin/marugameseiko',port=4187,csrf=randomBytes(32).toString('hex');
 function gh(endpoint,method='GET',data){
  try{const args=['api','--method',method,endpoint,'-H','Accept: application/vnd.github+json'];if(data!==undefined)args.push('--input','-');return JSON.parse(execFileSync('gh',args,{encoding:'utf8',input:data===undefined?undefined:JSON.stringify(data),timeout:20000,maxBuffer:2000000,stdio:['pipe','pipe','pipe']}))}
  catch(e){throw Error('GitHub認証または通信に失敗しました。gh auth loginを確認してください。 '+String(e.stderr||e.message).slice(0,120))}
@@ -16,7 +16,7 @@ async function queue(){
  const prs=gh(base+'/pulls?state=open&per_page=60'),drafts=[];
  for(const p of prs.filter(x=>x.head?.ref?.startsWith('health-blog-draft/'))){
   for(const file of gh(base+'/pulls/'+p.number+'/files?per_page=100').filter(x=>x.status==='added'&&pattern.test(x.filename))){
-   try{const {post,sha}=readPost(file.filename,p.head.ref);if(post.status==='draft')drafts.push({slug:post.slug,title:post.title,category:post.category,description:post.description,introduction:post.introduction,sections:post.sections,sources:post.sources,imageStatus:post.imageStatus,branch:p.head.ref,sha})}
+   try{const {post,sha}=readPost(file.filename,p.head.ref);if(post.status==='draft')drafts.push({slug:post.slug,title:post.title,category:post.category,description:post.description,introduction:post.introduction,sections:post.sections,sources:post.sources,imageStatus:post.imageStatus,imageAlt:post.imageAlt,imageFilename:post.imageFilename,branch:p.head.ref,sha})}
    catch(e){drafts.push({title:file.filename,error:e.message})}
   }
  }
@@ -58,6 +58,16 @@ createServer(async(req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1:4187');
   if(url.pathname==='/api/session')return send(200,{csrf,authenticated:!!gh('/user').login});
   if(url.pathname==='/api/queue'){const v=await queue();return send(200,{...v,counts:{drafts:v.drafts.length,approved:v.approved.length,published:v.published.length}})}
+  if(url.pathname==='/api/draft-image'){
+   const branch=url.searchParams.get('branch')||'',file=url.searchParams.get('file')||'';
+   if(!/^health-blog-draft\\/[a-z0-9-]+$/.test(branch)||!/^[a-z0-9-]+\\.(?:svg|png|jpg|jpeg|webp)$/.test(file))return send(400,{error:'Invalid draft image'});
+   const x=gh(base+'/contents/assets/images/blog/'+file+'?ref='+encodeURIComponent(branch));
+   if(x.size>3000000||x.encoding!=='base64')return send(400,{error:'Invalid image size'});
+   const data=Buffer.from(x.content.replace(/\\s/g,''),'base64');
+   const ext=file.slice(file.lastIndexOf('.')+1);
+   const mime={svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'}[ext];
+   res.writeHead(200,{'content-type':mime,'cache-control':'no-store','x-content-type-options':'nosniff','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; sandbox"});return res.end(data);
+  }
   if(url.pathname==='/api/approve'){
    if(req.method!=='POST'||req.headers.origin!=='http://127.0.0.1:4187'||req.headers['x-csrf-token']!==csrf)return send(403,{error:'操作元の確認に失敗'});
    let raw='';for await(const c of req){raw+=c;if(raw.length>100000)throw Error('リクエストが大きすぎます')}return send(200,await approve(JSON.parse(raw)));
