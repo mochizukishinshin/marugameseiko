@@ -64,7 +64,7 @@ function renderBulk(data){
   for(const p of posts){
    const line=el('div',undefined,'bulk-row');
    const check=el('input');check.type='checkbox';check.checked=isPhotoReady(p);check.disabled=!isPhotoReady(p);
-   const label=el('label');
+   const label=el('label');check.id='bulk-'+p.slug;label.htmlFor=check.id;
    label.append(el('strong',p.title));
    if(!isPhotoReady(p))label.append(el('div','写真の表紙と挿絵が未完成のため選択できません','warn'));
    else label.append(el('div','写真 '+(1+p.images.length)+'枚・確認可能','bulk-note'));
