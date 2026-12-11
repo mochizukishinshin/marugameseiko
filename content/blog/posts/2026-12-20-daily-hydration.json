@@ -8,7 +8,7 @@
   "category": "予防・セルフケア",
   "image": "/marugameseiko/assets/images/blog/2026-12-20-daily-hydration.svg",
   "imageAlt": "水の入ったグラスと水筒、時計を描いたオリジナルイラスト",
-  "imageStatus": "ready",
+  "imageStatus": "awaiting-file",
   "imageFilename": "2026-12-20-daily-hydration.svg",
   "introduction": "忙しくしていると、飲み物を用意したまま夕方になってしまうことがあります。水分補給は暑い季節だけの話ではありません。日々の習慣として、飲むきっかけを考えてみましょう。",
   "sections": {
@@ -29,7 +29,7 @@
   "relatedActivities": [],
   "relatedPosts": [],
   "scheduledAt": null,
-  "editorialNote": "2026-12-11にChatGPTが生成した承認待ち草稿とオリジナルSVGイラスト。公的資料URLと確認日を付記。管理者の本文・画像・出典・公開日確認までは公開しない。",
+  "editorialNote": "表紙・本文挿絵の高品質画像2〜3枚が未登録。単純図形SVGは採用せず、画像生成機能による品質確認済み画像が揃うまで承認禁止。",
   "evidenceNotes": "記載した公的な一次情報を確認。医療効果の保証や原因の一律断定を避けた。",
   "aiGeneratedAt": "2026-12-11"
 }
