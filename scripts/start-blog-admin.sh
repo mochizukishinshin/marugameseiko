@@ -27,7 +27,7 @@ if ! gh auth status >/dev/null 2>&1; then
   exit 1
 fi
 LOGIN="$(gh api /user --jq .login 2>/dev/null || true)"
-if [[ -z "$LOGIN" ]]; then
+if [[ -z "${LOGIN}" ]]; then
   echo "GitHub認証を確認できませんでした。gh auth login を実行してください。"
   exit 1
 fi
@@ -37,12 +37,12 @@ if ! gh api /repos/mochizukishinshin/marugameseiko --jq .full_name >/dev/null 2>
 fi
 CAN_PUSH="$(gh api /repos/mochizukishinshin/marugameseiko --jq '.permissions.push' 2>/dev/null || echo false)"
 if [[ "$CAN_PUSH" != "true" ]]; then
-  echo "現在のGitHubアカウント ($LOGIN) は閲覧のみで、記事の承認・予約に必要な書き込み権限がありません。"
-  echo "リポジトリ所有者 mochizukishinshin に、Settings → Collaborators → Add people から $LOGIN を招待してもらい、招待を承諾してください。"
+  echo "現在のGitHubアカウント (${LOGIN}) は閲覧のみで、記事の承認・予約に必要な書き込み権限がありません。"
+  echo "リポジトリ所有者 mochizukishinshin に、Settings → Collaborators → Add people から ${LOGIN} を招待してもらい、招待を承諾してください。"
   echo "その後このスクリプトを再実行してください。"
   exit 1
 fi
-echo "ログイン確認: $LOGIN（書き込み権限あり）"
+echo "ログイン確認: ${LOGIN}（書き込み権限あり）"
 echo "ブラウザで次のURLを開いてください:"
 echo "  http://127.0.0.1:4187/admin/"
 echo "このターミナルを閉じると、管理画面は停止します。予約公開処理は停止しません。"
