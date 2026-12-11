@@ -18,7 +18,7 @@
   const pic=(src,alt,caption,branch)=>{
     if(!validSrc(src))return node('p','画像は未設定です','warn');
     const figure=node('figure');figure.style.cssText='margin:16px 0';
-    const img=node('img');img.src=repo+encodeURIComponent(branch)+'/assets/images/blog/'+encodeURIComponent(src.split('/').at(-1));
+    const img=node('img');img.src=repo+branch+'/assets/images/blog/'+encodeURIComponent(src.split('/').at(-1));
     img.alt=alt||'記事の参考画像';img.loading='lazy';img.style.cssText='display:block;width:100%;max-width:590px;height:auto;border-radius:12px';
     figure.append(img);
     if(caption){const cap=node('figcaption',caption,'muted');cap.style.cssText='font-size:14px;margin-top:6px';figure.append(cap)}
@@ -57,7 +57,7 @@
         const files=await request(base+'/pulls/'+pr.number+'/files?per_page=100');
         const jsons=files.filter(f=>f.status==='added'&&/^content\/blog\/posts\/[a-z0-9-]+\.json$/.test(f.filename));
         for(const file of jsons){
-          const raw='https://raw.githubusercontent.com/mochizukishinshin/marugameseiko/'+encodeURIComponent(pr.head.ref)+'/'+file.filename;
+          const raw='https://raw.githubusercontent.com/mochizukishinshin/marugameseiko/'+pr.head.ref+'/'+file.filename;
           try{const r=await fetch(raw);if(!r.ok)continue;const p=await r.json();if(p.status==='draft')posts.push({post:p,branch:pr.head.ref,prurl:pr.html_url})}catch{}
         }
       }
