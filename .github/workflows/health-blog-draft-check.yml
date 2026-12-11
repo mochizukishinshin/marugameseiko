@@ -1,0 +1,24 @@
+name: Validate blog drafts and their images
+on:
+  pull_request:
+    paths:
+      - 'content/blog/posts/**'
+      - 'assets/images/blog/**'
+      - 'scripts/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check admin JavaScript syntax
+        run: node --check scripts/local-blog-admin.mjs
+      - name: Check blog data
+        run: npm run blog:validate
+      - name: Ensure approved-ready images exist
+        run: node scripts/check-draft-images.mjs
