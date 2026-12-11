@@ -8,7 +8,7 @@
   "category": "高齢者の健康",
   "image": "/marugameseiko/assets/images/blog/2026-12-test-safe-winter-bath.svg",
   "imageAlt": "冬の入浴前に脱衣所を暖め、湯温を確認する安全な浴室のイラスト",
-  "imageStatus": "ready",
+  "imageStatus": "awaiting-file",
   "imageFilename": "2026-12-test-safe-winter-bath.svg",
   "introduction": "寒い日のお風呂は、ほっとできる時間です。一方で、冬は高齢者を中心に入浴中の事故への注意が必要な季節でもあります。『自分は元気だから大丈夫』と決めつけず、お湯に入る前の準備を家族と一緒に考えてみましょう。",
   "sections": {
@@ -34,7 +34,7 @@
   "relatedActivities": [],
   "relatedPosts": [],
   "scheduledAt": null,
-  "editorialNote": "動作確認用の未承認草稿。画像未作成、予約日時未設定。内容・出典・画像・予定日時を管理者が確認するまで承認しない。",
+  "editorialNote": "標準テンプレートでは表紙1＋本文挿絵1〜2枚が必要。現時点では画像未完成のため承認不可。内容・出典・画像を確認してから承認してください。",
   "evidenceNotes": "消費者庁の具体的な推奨（脱衣所暖房・41℃以下・10分目安・立ち上がり・飲酒等・声掛け）に基づく。すべての事故原因を温度差と断定しない。",
   "aiGeneratedAt": "2026-12-11"
 }
