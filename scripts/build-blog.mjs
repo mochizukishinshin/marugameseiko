@@ -15,7 +15,7 @@ for (const post of posts) {
   if (!post.imageFilename || !/^[^/]+\.(?:jpe?g|png|webp|avif|svg)$/i.test(post.imageFilename)) throw new Error(`Invalid imageFilename: ${post.slug}`);
   if (!post.image.startsWith("/marugameseiko/assets/") || path.posix.basename(post.image) !== post.imageFilename || !post.imageAlt) throw new Error(`A blog photo path and imageAlt are required: ${post.slug}`);
   if (post.images !== undefined) {
-    if (!Array.isArray(post.images) || post.images.length < 2 || post.images.length > 3) throw new Error(`2–3 article images required: ${post.slug}`);
+    if (!Array.isArray(post.images) || post.images.length < 1 || post.images.length > 2) throw new Error(`1–2 inline images required (2–3 total including cover): ${post.slug}`);
     const placements = new Set();
     for (const img of post.images) {
       if (!img || typeof img.src !== "string" || !/^\/marugameseiko\/assets\/images\/blog\/[a-z0-9-]+\.(png|webp|jpe?g|avif|svg)$/.test(img.src) ||
