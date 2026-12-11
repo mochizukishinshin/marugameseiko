@@ -29,7 +29,7 @@
   "relatedActivities": [],
   "relatedPosts": [],
   "scheduledAt": null,
-  "editorialNote": "画像3枚（表紙1・本文挿絵2）をGitHubの承認待ちブランチへ実ファイルとして登録。内容と出典を管理者が確認し公開日時を指定してから承認。未承認・未公開。",
+  "editorialNote": "ChatGPT生成の表紙1枚・本文挿絵2枚を画像生成時の構図のままWebPで保存。GitHub Blob SHAを原本のバイナリから検証済み。記事・出典・画像・希望公開日は管理者確認待ち（未承認・未公開）。",
   "evidenceNotes": "消費者庁の転倒・転落に関する注意喚起から、床整理、コード、照明、手すり、運動、身体機能・疾病・薬剤等の要因を整理。家庭内環境の改善だけで予防できるとは断定しない。",
   "aiGeneratedAt": "2026-12-11",
   "images": [
