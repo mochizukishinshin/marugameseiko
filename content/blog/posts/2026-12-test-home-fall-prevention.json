@@ -6,10 +6,10 @@
   "publishedAt": null,
   "updatedAt": null,
   "category": "高齢者の健康",
-  "image": "/marugameseiko/assets/images/blog/2026-12-test-home-fall-prevention.svg",
-  "imageAlt": "転倒予防のため、明るい室内の通路、壁際にまとめた電気コード、手すりを確認するイラスト",
-  "imageStatus": "ready",
-  "imageFilename": "2026-12-test-home-fall-prevention.svg",
+  "image": "/marugameseiko/assets/images/blog/2026-12-test-home-fall-prevention-cover.png",
+  "imageAlt": "明るい日本の住宅で高齢女性と家族が床の状態を確認する様子（AI生成イメージ）",
+  "imageStatus": "awaiting-file",
+  "imageFilename": "2026-12-test-home-fall-prevention-cover.png",
   "introduction": "『外では気をつけているのに、家の中でつまずいた』という経験はありませんか。慣れている住まいでも、床に置いた荷物や電気コード、暗い廊下、濡れた床などが転倒につながることがあります。特に高齢になると、転倒が骨折などの大きなけがにつながる場合もあるため、身近な場所から確認しましょう。",
   "sections": {
     "theme": "転倒予防というと足腰を鍛える運動を思い浮かべるかもしれません。しかし、住まいの環境を整えることも大切です。消費者庁は高齢者の転倒を防ぐポイントとして、床の整理、コードの配置、滑りやすい床への注意、手すり、段差や傾斜を目立たせる工夫、適度な運動などを紹介しています。高価な設備を新たに買う前に、今ある住まいで改善できる場所を探してみましょう。",
@@ -29,7 +29,21 @@
   "relatedActivities": [],
   "relatedPosts": [],
   "scheduledAt": null,
-  "editorialNote": "動作確認用の未承認草稿。画像未作成、予約日時未設定。内容・出典・画像・予定日時を管理者が確認するまで承認しない。",
+  "editorialNote": "画像3枚の構成と本文内への挿入位置を設定済み。画像ファイルが未登録のため未承認。本文・出典・画像・公開日を管理画面で確認してから承認する。",
   "evidenceNotes": "消費者庁の転倒・転落に関する注意喚起から、床整理、コード、照明、手すり、運動、身体機能・疾病・薬剤等の要因を整理。家庭内環境の改善だけで予防できるとは断定しない。",
-  "aiGeneratedAt": "2026-12-11"
+  "aiGeneratedAt": "2026-12-11",
+  "images": [
+    {
+      "src": "/marugameseiko/assets/images/blog/2026-12-test-home-fall-prevention-floor.png",
+      "alt": "家族と一緒に床の通路にある荷物を片付け、転倒しにくい動線を整える様子（AI生成イメージ）",
+      "caption": "通路に出た荷物を片づけ、電気コードも壁際に整理しましょう（イメージ画像）。",
+      "afterSection": "dailyPoints"
+    },
+    {
+      "src": "/marugameseiko/assets/images/blog/2026-12-test-home-fall-prevention-night.png",
+      "alt": "足元灯が照らす廊下で高齢女性が手すりを利用し、家族が見守る様子（AI生成イメージ）",
+      "caption": "夜間の移動では、足元の明るさや手すりの位置も確認しましょう（イメージ画像）。",
+      "afterSection": "actions"
+    }
+  ]
 }
