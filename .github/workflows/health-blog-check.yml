@@ -28,6 +28,7 @@ jobs:
           node-version: '22'
       - name: Check JavaScript syntax
         run: |
+          bash -n scripts/start-blog-admin.sh
           node --check scripts/build-blog.mjs
           node --check scripts/publish-scheduled.mjs
           node --check scripts/local-blog-admin.mjs
