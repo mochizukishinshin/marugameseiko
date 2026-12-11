@@ -33,5 +33,7 @@ jobs:
           node --check scripts/publish-scheduled.mjs
           node --check scripts/local-blog-admin.mjs
           node --check admin/local.js
+          node --check scripts/bulk-calendar.mjs
+          node --test scripts/bulk-calendar.test.mjs
       - name: Validate article data and generated HTML
         run: npm run blog:validate
