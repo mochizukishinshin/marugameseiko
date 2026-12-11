@@ -73,6 +73,110 @@ async function approve(q){
  const r=gh(base+'/contents/'+path,'PUT',{branch:'main',message:'Approve health blog '+q.slug,content:Buffer.from(JSON.stringify(post,null,2)+'\n').toString('base64')});
  return{ok:true,commit:r.commit?.sha};
 }
+
+/**
+ * One human approval -> one atomic Git commit containing every selected article
+ * and its already-reviewed images. Only the publishing workflow makes them public.
+ */
+let bulkApprovalBusy=false;
+function validDate(d){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return false;
+ const dt=new Date(d+'T00:00:00Z');
+ return !Number.isNaN(dt.valueOf())&&dt.toISOString().slice(0,10)===d;
+}
+function nextDay(d){
+ const dt=new Date(d+'T00:00:00Z');dt.setUTCDate(dt.getUTCDate()+1);
+ return dt.toISOString().slice(0,10);
+}
+function gitTree(commitSha){
+ const c=gh(base+'/git/commits/'+commitSha);
+ const t=gh(base+'/git/trees/'+c.tree.sha+'?recursive=1');
+ if(t.truncated)throw Error('GitHubのファイル一覧が大きすぎます。安全のため承認を中止しました');
+ return {treeSha:c.tree.sha,files:new Map(t.tree.filter(x=>x.type==='blob').map(x=>[x.path,x]))};
+}
+function proposedDays(count,startDate,occupied){
+ let d=startDate;
+ const result=[];
+ for(let i=0;i<count;i++){
+  for(let attempt=0;attempt<370;attempt++){
+   if(!occupied.has(d)&&Date.parse(d+'T08:00:00+09:00')>Date.now()+60000)break;
+   d=nextDay(d);
+  }
+  if(occupied.has(d)||Date.parse(d+'T08:00:00+09:00')<=Date.now()+60000)throw Error('空いている公開日を確保できません');
+  result.push(d);occupied.add(d);d=nextDay(d);
+ }
+ return result;
+}
+async function approveBatch(q){
+ if(bulkApprovalBusy)throw Error('別の一括承認を処理中です');
+ bulkApprovalBusy=true;
+ try{
+  if(!q||!validDate(q.startDate)||!Array.isArray(q.entries)||q.entries.length<1||q.entries.length>14)throw Error('開始日か記事選択が不正です');
+  if(q.entries.some(x=>!x||!/^[a-z0-9-]+$/.test(x.slug||'')||
+      !/^health-blog-draft\/[a-z0-9-]+$/.test(x.branch||'')||!/^[a-f0-9]{40}$/.test(x.sha||'')))throw Error('記事の情報が不正です');
+  const slugs=new Set(q.entries.map(x=>x.slug));
+  if(slugs.size!==q.entries.length)throw Error('同じ記事が重複しています');
+  const branches=new Set(q.entries.map(x=>x.branch));
+  if(branches.size!==1)throw Error('同じ週の原稿を選択してください');
+  const branch=[...branches][0];
+  const prs=gh(base+'/pulls?state=open&per_page=100');
+  const pr=prs.find(p=>p.head.ref===branch&&p.base.ref==='main'&&p.head.repo?.full_name===repo);
+  if(!pr)throw Error('承認待ちの原稿ブランチが見つかりません');
+  const reviewer=gh('/user').login;
+  if(!reviewer)throw Error('承認者のGitHub認証を確認できません');
+  const main=gh(base+'/branches/main'),mainSha=main.commit.sha;
+  const mainFiles=gitTree(mainSha);
+  const branchFiles=gitTree(pr.head.sha);
+  const existing=new Set(),reserved=new Set();
+  for(const [path,entry] of mainFiles.files){
+   if(!pattern.test(path))continue;
+   const p=readPost(path,'main').post;
+   if(['approved','published'].includes(p.status)){
+    existing.add(p.slug);
+    if(p.status==='approved'&&validDate((p.scheduledAt||'').slice(0,10)))reserved.add(p.scheduledAt.slice(0,10));
+   }
+  }
+  const accepted=[];
+  const newAssets=new Map();
+  for(const entry of q.entries){
+   const path='content/blog/posts/'+entry.slug+'.json';
+   if(existing.has(entry.slug)||mainFiles.files.has(path))throw Error('既に登録されている記事です: '+entry.slug);
+   const source=branchFiles.files.get(path);
+   if(!source||source.sha!==entry.sha)throw Error('原稿が更新されました。一覧を再取得してください: '+entry.slug);
+   const {post,sha}=readPost(path,branch);
+   if(sha!==entry.sha||post.slug!==entry.slug)throw Error('原稿情報が一致しません: '+entry.slug);
+   verify(post,branch);
+   const assets=[post.image,...post.images.map(x=>x.src)];
+   for(const src of assets){
+    if(!/^\/marugameseiko\/assets\/images\/blog\/[a-z0-9-]+\.(?:webp|png|jpe?g|avif)$/.test(src))throw Error('写真画像が揃っていません（SVG不可）: '+post.title);
+    const assetPath=src.slice('/marugameseiko/'.length);
+    const blob=branchFiles.files.get(assetPath);
+    if(!blob||blob.size<200||blob.size>3000000)throw Error('画像ファイルが不足しています: '+assetPath);
+    const existingImage=mainFiles.files.get(assetPath);
+    if(existingImage&&existingImage.sha!==blob.sha)throw Error('同名の異なる画像があります: '+assetPath);
+    if(!existingImage)newAssets.set(assetPath,blob.sha);
+   }
+   accepted.push({path,post});
+  }
+  // Do not skip a selected invalid article silently. The entire batch is rejected.
+  const dates=proposedDays(accepted.length,q.startDate,reserved);
+  const treeEntries=[...newAssets].map(([path,sha])=>({path,mode:'100644',type:'blob',sha}));
+  for(let i=0;i<accepted.length;i++){
+   const {path,post}=accepted[i];
+   const updated={...post,status:'approved',reviewedBy:reviewer,reviewedAt:jst(),
+     scheduledAt:dates[i]+'T08:00:00+09:00'};
+   const blob=gh(base+'/git/blobs','POST',{content:Buffer.from(JSON.stringify(updated,null,2)+'\n').toString('base64'),encoding:'base64'});
+   treeEntries.push({path,mode:'100644',type:'blob',sha:blob.sha});
+  }
+  // Safety: do not clobber unrelated changes committed during validation.
+  if(gh(base+'/branches/main').commit.sha!==mainSha)throw Error('確認中にGitHubが更新されました。再読み込みしてやり直してください');
+  const t=gh(base+'/git/trees','POST',{base_tree:mainFiles.treeSha,tree:treeEntries});
+  const c=gh(base+'/git/commits','POST',{message:'Approve '+accepted.length+' reviewed health articles for daily release',tree:t.sha,parents:[mainSha]});
+  gh(base+'/git/refs/heads/main','PATCH',{sha:c.sha,force:false});
+  return {ok:true,commit:c.sha,scheduled:accepted.map((x,i)=>({slug:x.post.slug,title:x.post.title,date:dates[i],scheduledAt:dates[i]+'T08:00:00+09:00'}))};
+ }finally{bulkApprovalBusy=false}
+}
+
 createServer(async(req,res)=>{
  const send=(code,obj)=>{res.writeHead(code,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(obj))};
  try{
@@ -89,6 +193,11 @@ createServer(async(req,res)=>{
    const ext=file.slice(file.lastIndexOf('.')+1);
    const mime={svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp'}[ext];
    res.writeHead(200,{'content-type':mime,'cache-control':'no-store','x-content-type-options':'nosniff','content-security-policy':"default-src 'none'; style-src 'unsafe-inline'; sandbox"});return res.end(data);
+  }
+  if(url.pathname==='/api/approve-batch'){
+   if(req.method!=='POST'||req.headers.origin!=='http://127.0.0.1:4187'||req.headers['x-csrf-token']!==csrf)return send(403,{error:'操作元の確認に失敗'});
+   let raw='';for await(const c of req){raw+=c;if(raw.length>120000)throw Error('リクエストが大きすぎます')}
+   return send(200,await approveBatch(JSON.parse(raw)));
   }
   if(url.pathname==='/api/approve'){
    if(req.method!=='POST'||req.headers.origin!=='http://127.0.0.1:4187'||req.headers['x-csrf-token']!==csrf)return send(403,{error:'操作元の確認に失敗'});
