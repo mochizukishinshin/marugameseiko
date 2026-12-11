@@ -4,6 +4,7 @@ import{execFileSync}from'node:child_process';
 import{randomBytes}from'node:crypto';
 import{dirname,join,resolve,extname}from'node:path';
 import{fileURLToPath}from'node:url';
+import{validDate,proposedDays}from'./bulk-calendar.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),repo='mochizukishinshin/marugameseiko',port=4187,csrf=randomBytes(32).toString('hex');
 function gh(endpoint,method='GET',data){
  try{const args=['api','--method',method,endpoint,'-H','Accept: application/vnd.github+json'];if(data!==undefined)args.push('--input','-');return JSON.parse(execFileSync('gh',args,{encoding:'utf8',input:data===undefined?undefined:JSON.stringify(data),timeout:60000,maxBuffer:12000000,stdio:['pipe','pipe','pipe']}))}
@@ -79,33 +80,11 @@ async function approve(q){
  * and its already-reviewed images. Only the publishing workflow makes them public.
  */
 let bulkApprovalBusy=false;
-function validDate(d){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(d||''))return false;
- const dt=new Date(d+'T00:00:00Z');
- return !Number.isNaN(dt.valueOf())&&dt.toISOString().slice(0,10)===d;
-}
-function nextDay(d){
- const dt=new Date(d+'T00:00:00Z');dt.setUTCDate(dt.getUTCDate()+1);
- return dt.toISOString().slice(0,10);
-}
 function gitTree(commitSha){
  const c=gh(base+'/git/commits/'+commitSha);
  const t=gh(base+'/git/trees/'+c.tree.sha+'?recursive=1');
  if(t.truncated)throw Error('GitHubのファイル一覧が大きすぎます。安全のため承認を中止しました');
  return {treeSha:c.tree.sha,files:new Map(t.tree.filter(x=>x.type==='blob').map(x=>[x.path,x]))};
-}
-function proposedDays(count,startDate,occupied){
- let d=startDate;
- const result=[];
- for(let i=0;i<count;i++){
-  for(let attempt=0;attempt<370;attempt++){
-   if(!occupied.has(d)&&Date.parse(d+'T08:00:00+09:00')>Date.now()+60000)break;
-   d=nextDay(d);
-  }
-  if(occupied.has(d)||Date.parse(d+'T08:00:00+09:00')<=Date.now()+60000)throw Error('空いている公開日を確保できません');
-  result.push(d);occupied.add(d);d=nextDay(d);
- }
- return result;
 }
 async function approveBatch(q){
  if(bulkApprovalBusy)throw Error('別の一括承認を処理中です');
