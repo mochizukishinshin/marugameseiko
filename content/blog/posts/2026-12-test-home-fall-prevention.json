@@ -46,5 +46,5 @@
       "afterSection": "actions"
     }
   ],
-  "imageReviewNote": "表紙は記事導入、本文挿絵1は室内の整理、挿絵2は夜の足元灯・手すりの場面。いずれもChatGPTで以前生成した同じ画像をWebPとして登録。"
+  "imageReviewNote": "表紙は記事導入、挿絵1は室内の整理、挿絵2は夜の足元灯・手すりの場面。既存ChatGPT生成画像をWebP保存（原本Git Blob SHA照合済み）。"
 }
