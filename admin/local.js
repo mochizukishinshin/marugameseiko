@@ -81,6 +81,7 @@ function renderBulk(data){
   const plan=el('ol',undefined,'bulk-schedule');outer.append(plan);
   const note=el('p',undefined,'muted');outer.append(note);
   const choose=()=>choices.filter(x=>x.check.checked&&!x.check.disabled).map(x=>x.p);
+  let expectedDates=[];
   const update=()=>{
    const selected=choose();
    const occupied=new Set(usedDays),days=[];
@@ -91,6 +92,7 @@ function renderBulk(data){
     if(attempts>=370)break;
     occupied.add(d);days.push({p,date:d});d=plusDay(d);
    }
+   expectedDates=days.map(x=>x.date);
    plan.replaceChildren(...days.map(x=>el('li',x.date+'　朝8:00 ─ '+x.p.title)));
    note.textContent=selected.length+'本を1日1本で予約します。予約済みの日付があれば空いている次の日を使います。';
    btn.disabled=selected.length===0||days.length!==selected.length;
@@ -106,7 +108,7 @@ function renderBulk(data){
    try{
     const r=await fetch('/api/approve-batch',{method:'POST',
       headers:{'content-type':'application/json','x-csrf-token':csrf},
-      body:JSON.stringify({startDate:date.value,entries:selected.map(p=>({slug:p.slug,branch:p.branch,sha:p.sha}))})
+      body:JSON.stringify({startDate:date.value,expectedDates,entries:selected.map(p=>({slug:p.slug,branch:p.branch,sha:p.sha}))})
     });
     const response=await r.json();if(!r.ok||!response.ok)throw Error(response.error||'一括承認に失敗しました');
     show(response.scheduled.length+'本を一括承認し、毎日朝8時の予約に登録しました。');
