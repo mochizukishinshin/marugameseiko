@@ -16,7 +16,7 @@ async function queue(){
  const prs=gh(base+'/pulls?state=open&per_page=60'),drafts=[];
  for(const p of prs.filter(x=>x.head?.ref?.startsWith('health-blog-draft/'))){
   for(const file of gh(base+'/pulls/'+p.number+'/files?per_page=100').filter(x=>x.status==='added'&&pattern.test(x.filename))){
-   try{const {post,sha}=readPost(file.filename,p.head.ref);if(post.status==='draft')drafts.push({slug:post.slug,title:post.title,category:post.category,description:post.description,introduction:post.introduction,sections:post.sections,sources:post.sources,imageStatus:post.imageStatus,imageAlt:post.imageAlt,imageFilename:post.imageFilename,branch:p.head.ref,sha})}
+   try{const {post,sha}=readPost(file.filename,p.head.ref);if(post.status==='draft')drafts.push({slug:post.slug,title:post.title,category:post.category,description:post.description,introduction:post.introduction,sections:post.sections,sources:post.sources,imageStatus:post.imageStatus,imageAlt:post.imageAlt,imageFilename:post.imageFilename,images:post.images||[],branch:p.head.ref,sha})}
    catch(e){drafts.push({title:file.filename,error:e.message})}
   }
  }
@@ -34,7 +34,20 @@ function verify(p,branch){
  if(!p.sources?.length||p.sources.some(s=>!s.title||!/^https:\/\//.test(s.url)||! /^\d{4}-\d{2}-\d{2}$/.test(s.checkedAt||'')))throw Error('出典と確認日が不足しています');
  if(['必ず治る','絶対に改善する','薬は必要ない','病院へ行く必要はない'].some(s=>JSON.stringify(p).includes(s)))throw Error('医療表現を確認してください');
  if(p.imageStatus!=='ready'||!p.image.startsWith('/marugameseiko/assets/')||p.image.split('/').pop()!==p.imageFilename)throw Error('記事画像が未設定です');
- const target=p.image.replace('/marugameseiko/','');try{gh(base+'/contents/'+target+'?ref='+encodeURIComponent(branch))}catch{gh(base+'/contents/'+target+'?ref=main')}
+ if(!Array.isArray(p.images)||p.images.length<1||p.images.length>2)throw Error('本文の挿絵が1〜2枚必要です（表紙と合わせて2〜3枚）');
+ const placements=new Set();
+ const allImages=[p.image];
+ for(const item of p.images){
+  if(!item||typeof item.src!=='string'||!/^\\/marugameseiko\\/assets\\/images\\/blog\\/[a-z0-9-]+\\.(?:png|jpe?g|webp|avif|svg)$/.test(item.src)||
+     typeof item.alt!=='string'||!item.alt.trim()||!['background','dailyPoints','actions','summary'].includes(item.afterSection)||
+     placements.has(item.afterSection)||allImages.includes(item.src))throw Error('挿絵の配置・説明・ファイル名が不正です');
+  placements.add(item.afterSection);allImages.push(item.src);
+ }
+ for(const image of allImages){
+   const target=image.replace(/^\\/marugameseiko\\//,'');
+   try{const x=gh(base+'/contents/'+target+'?ref='+encodeURIComponent(branch));if(x.type!=='file'||x.size>3000000)throw Error('画像の形式または容量が不正です')}
+   catch(e){if(!String(e.message||e).includes('404'))throw e;const x=gh(base+'/contents/'+target+'?ref=main');if(x.type!=='file')throw Error('画像が存在しません')}
+ }
 }
 async function approve(q){
  if(!q||!/^[a-z0-9-]+$/.test(q.slug||'')||!/^health-blog-draft\/[a-z0-9-]+$/.test(q.branch||'')||!/^[a-f0-9]{40}$/.test(q.sha||''))throw Error('記事IDまたは承認対象が不正です');
@@ -47,13 +60,15 @@ async function approve(q){
  if([...current.approved,...current.published].some(p=>p.slug===q.slug))throw Error('この記事は登録済みです');
  if(current.approved.some(p=>p.scheduledAt===q.scheduledAt))throw Error('予約日時が重複しています');
  const reviewer=gh('/user').login;if(!reviewer)throw Error('承認者を確認できません');
- const imagePath=v.post.image.replace(/^\/marugameseiko\//,'');
- const originalImage=gh(base+'/contents/'+imagePath+'?ref='+encodeURIComponent(q.branch));
- if(originalImage.type!=='file'||originalImage.encoding!=='base64'||originalImage.size>3000000)throw Error('画像ファイルが不正です');
- let present;
- try{present=gh(base+'/contents/'+imagePath+'?ref=main')}catch(e){if(!String(e.message).includes('404'))throw e}
- if(present&&present.sha!==originalImage.sha)throw Error('公開先に同名の異なる画像が存在します');
- if(!present)gh(base+'/contents/'+imagePath,'PUT',{branch:'main',message:'Add reviewed image for '+q.slug,content:originalImage.content.replace(/\s/g,'')});
+ for(const src of [v.post.image,...v.post.images.map(i=>i.src)]){
+  const imagePath=src.replace(/^\\/marugameseiko\\//,'');
+  const original=gh(base+'/contents/'+imagePath+'?ref='+encodeURIComponent(q.branch));
+  if(original.type!=='file'||original.encoding!=='base64'||original.size>3000000)throw Error('画像ファイルが不正です: '+imagePath);
+  let present;
+  try{present=gh(base+'/contents/'+imagePath+'?ref=main')}catch(e){if(!String(e.message).includes('404'))throw e}
+  if(present&&present.sha!==original.sha)throw Error('公開先に同名の異なる画像があります: '+imagePath);
+  if(!present)gh(base+'/contents/'+imagePath,'PUT',{branch:'main',message:'Add reviewed article illustration for '+q.slug,content:original.content.replace(/\\s/g,'')});
+ }
  const post={...v.post,status:'approved',reviewedBy:reviewer,reviewedAt:jst(),scheduledAt:q.scheduledAt};
  const r=gh(base+'/contents/'+path,'PUT',{branch:'main',message:'Approve health blog '+q.slug,content:Buffer.from(JSON.stringify(post,null,2)+'\n').toString('base64')});
  return{ok:true,commit:r.commit?.sha};
