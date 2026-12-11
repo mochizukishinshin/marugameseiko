@@ -1,0 +1,36 @@
+name: Validate health blog and image layout
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'admin/**'
+      - 'content/blog/**'
+      - '.github/workflows/health-blog-check.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'admin/**'
+      - 'content/blog/**'
+      - 'assets/images/blog/**'
+      - '.github/workflows/health-blog-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check scripts/build-blog.mjs
+          node --check scripts/publish-scheduled.mjs
+          node --check scripts/local-blog-admin.mjs
+          node --check admin/local.js
+      - name: Validate article data and generated HTML
+        run: npm run blog:validate
